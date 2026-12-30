@@ -1,439 +1,199 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cardiosphera — EKG Kursi</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --glass-bg: rgba(255, 255, 255, 0.58);
-      --glass-bg-strong: rgba(255, 255, 255, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.85);
-      --glass-shadow: 0 8px 32px rgba(185, 28, 28, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.9);
-      --text: #1f2937;
-      --hint: #6b7280;
-      --accent: #e11d48;
-      --accent-soft: rgba(225, 29, 72, 0.82);
-      --grid-minor: rgba(239, 68, 68, 0.14);
-      --grid-major: rgba(220, 38, 38, 0.28);
-    }
-
-    /* Telegram qorong'u rejimida ham chiroyli ko'rinishi uchun */
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --glass-bg: rgba(30, 15, 20, 0.55);
-        --glass-bg-strong: rgba(40, 18, 25, 0.72);
-        --glass-border: rgba(255, 255, 255, 0.18);
-        --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.18);
-        --text: #f9fafb;
-        --hint: #d1d5db;
-        --grid-minor: rgba(244, 63, 94, 0.12);
-        --grid-major: rgba(244, 63, 94, 0.25);
-      }
-      body {
-        background-color: #160a0e !important;
-      }
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: var(--text);
-      padding: 14px 14px 28px;
-      line-height: 1.5;
-      min-height: 100vh;
-      /* Haqiqiy EKG millimetrli qog'ozi foni (1mm va 5mm to'r) */
-      background-color: #fff6f6;
-      background-image:
-        linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
-        linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
-      background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
-      background-attachment: fixed;
-    }
-
-    /* Liquid Glass asosiy stil */
-    .glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-    }
-
-    .header {
-      text-align: center;
-      padding: 16px 14px;
-      border-radius: 22px;
-      margin-bottom: 14px;
-      position: relative;
-      overflow: hidden;
-    }
-    .header::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0; height: 45%;
-      background: linear-gradient(180deg, rgba(255,255,255,0.45), transparent);
-      pointer-events: none;
-    }
-    .header h1 {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-      margin-bottom: 2px;
-      position: relative;
-    }
-    .header p {
-      font-size: 13px;
-      color: var(--hint);
-      position: relative;
-    }
-
-    /* Navigatsiya (Liquid Glass tugmalar) */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
-      padding: 6px;
-      border-radius: 20px;
-    }
-    .tab {
-      padding: 10px 4px;
-      border: 1px solid transparent;
-      border-radius: 15px;
-      background: transparent;
-      color: var(--text);
-      font-weight: 600;
-      font-size: 12px;
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
-    .tab.active {
-      background: var(--accent-soft);
-      color: #ffffff;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.65);
-      transform: translateY(-1px);
-    }
-
-    .card {
-      border-radius: 20px;
-      padding: 15px;
-      margin-bottom: 12px;
-    }
-    .card h2 {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .card p { font-size: 14px; }
-    .hidden { display: none; }
-
-    /* Asosiy Liquid Glass tugma */
-    .btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 12px 16px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      background: linear-gradient(135deg, rgba(244, 63, 94, 0.88), rgba(225, 29, 72, 0.82));
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.65);
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
-    }
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-secondary {
-      background: var(--glass-bg-strong);
-      border: 1px solid var(--glass-border);
-      color: var(--text);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.7);
-    }
-
-    /* Test variantlari tugmalari */
-    .opt-btn {
-      width: 100%;
-      text-align: left;
-      padding: 11px 13px;
-      margin-top: 8px;
-      border-radius: 14px;
-      border: 1px solid var(--glass-border);
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: var(--text);
-      font-size: 13.5px;
-      font-weight: 500;
-      cursor: pointer;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.6);
-      transition: all 0.2s ease;
-    }
-    .opt-btn:active { transform: scale(0.98); }
-    .opt-btn.correct {
-      background: rgba(22, 163, 74, 0.88);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.5);
-    }
-    .opt-btn.wrong {
-      background: rgba(220, 38, 38, 0.88);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.5);
-    }
-
-    .note { font-size: 12.5px; color: var(--hint); margin-top: 6px; }
-    .answer-box {
-      margin-top: 10px;
-      padding: 11px 13px;
-      border-radius: 14px;
-      background: var(--glass-bg-strong);
-      border: 1px solid var(--glass-border);
-      border-left: 4px solid var(--accent);
-      font-size: 13.5px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 14px;
-      border: 1px solid var(--glass-border);
-      font-size: 14px;
-      background: var(--glass-bg-strong);
-      color: var(--text);
-      margin-top: 6px;
-      outline: none;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cardiosphera — EKG o‘quv markazi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fff6f5;--ink:#2b0d17;--soft:#7d5660;--red:#d81e48;--ok:#0f8a5f;--bad:#b3261e;
+--glass:rgba(255,255,255,.55);--edge:rgba(255,255,255,.95);--g1:rgba(216,30,72,.20);--g2:rgba(216,30,72,.08);color-scheme:light}
+:root[data-theme=dark]{--paper:#190a10;--ink:#fdeef1;--soft:#c69ca7;--red:#ff4d73;
+--glass:rgba(70,28,42,.5);--edge:rgba(255,255,255,.16);--g1:rgba(255,77,115,.18);--g2:rgba(255,77,115,.07);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.55 Onest,system-ui,sans-serif;color:var(--ink);background:var(--paper);min-height:100vh;
+padding:14px 14px calc(96px + env(safe-area-inset-bottom));
+background-image:linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px),
+linear-gradient(var(--g2) 1px,transparent 1px),linear-gradient(90deg,var(--g2) 1px,transparent 1px);
+background-size:40px 40px,40px 40px,8px 8px,8px 8px}
+main{max-width:520px;margin:auto}
+h1,h2,.big{font-family:Unbounded,Onest,sans-serif;font-weight:600;line-height:1.3}
+h1{font-size:23px}h2{font-size:15px}
+.glass{background:var(--glass);border:1px solid var(--edge);
+-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+box-shadow:inset 0 1px 1px var(--edge),0 10px 30px -12px rgba(150,10,45,.35)}
+.card{border-radius:24px;padding:18px;margin-bottom:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:var(--soft);font-size:13.5px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;transition:transform .15s}
+button:active{transform:scale(.96)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+svg{width:100%;display:block;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hero{margin:6px -14px 10px}
+.hero path{stroke:var(--red);stroke-width:2.5;stroke-dasharray:1;animation:beat 4s linear infinite;filter:drop-shadow(0 0 5px var(--red))}
+@keyframes beat{from{stroke-dashoffset:1}70%,to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.hero path{animation:none}}
+.gear{width:42px;height:42px;border-radius:50%;font-size:19px;flex:none}
+.btn{display:block;width:100%;padding:14px;margin-top:12px;border-radius:999px;font-weight:700;color:#fff;
+background:linear-gradient(180deg,rgba(255,105,135,.95),rgba(200,15,60,.95));border:1px solid rgba(255,255,255,.55);
+box-shadow:inset 0 2px 3px rgba(255,255,255,.55),0 10px 22px -8px var(--red)}
+.btn.alt{color:var(--ink);background:var(--glass);box-shadow:inset 0 1px 2px var(--edge)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;color:var(--red)}
+details[open] summary::after{content:"−"}
+.wave{margin:10px 0}.wave path{stroke:var(--soft);stroke-width:1.6}
+.wave path+path{stroke:var(--red);stroke-width:4}
+.bar{height:8px;border-radius:9px;background:var(--g1);margin:10px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);transition:width .35s}
+.opt{display:block;width:100%;text-align:left;padding:13px 16px;margin-top:9px;border-radius:18px}
+.opt.ok{background:var(--ok);color:#fff}.opt.bad{background:var(--bad);color:#fff}
+.ring{width:150px;height:150px;border-radius:50%;margin:16px auto;display:grid;place-items:center;
+background:radial-gradient(var(--paper) 60%,transparent 61%),conic-gradient(var(--red) var(--p),var(--g1) 0)}
+.big{font-size:30px;text-align:center}
+.answer{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--g2)}
+input,select{width:100%;padding:13px 15px;margin-top:8px;border-radius:16px;border:1px solid var(--g1);background:var(--glass)}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:auto;
+display:flex;gap:4px;padding:6px;border-radius:999px;z-index:2}
+nav button{flex:1;padding:12px 2px;border-radius:999px;font-size:13px;font-weight:500}
+nav button.on{background:var(--red);color:#fff;box-shadow:inset 0 2px 3px rgba(255,255,255,.45),0 6px 16px -6px var(--red)}
+</style>
 </head>
 <body>
-  <div class="header glass">
-    <h1>🫀 Cardiosphera</h1>
-    <p id="greeting">EKG kursi, testlar va vaziyatli masalalar</p>
-  </div>
+<main>
+<header>
+  <div><h1>Cardiosphera</h1><p class="muted" id="hello">EKG o‘quv markazi</p></div>
+  <button class="gear glass" aria-label="Fayl yuklash" onclick="show('admin')">⚙</button>
+</header>
+<svg class="hero" viewBox="0 0 400 80" aria-hidden="true"><path pathLength="1" d="M0 50H40q10-18 20 0H76l6 8 10-48 10 60 6-20h18q14-28 28 0h50q10-18 20 0h16l6 8 10-48 10 60 6-20h18q14-28 28 0h50"/></svg>
+<section id="view"></section>
+</main>
+<nav class="glass">
+  <button data-v="lessons" onclick="show('lessons')">Darslar</button>
+  <button data-v="tests" onclick="show('tests')">Testlar</button>
+  <button data-v="cases" onclick="show('cases')">Masalalar</button>
+  <button data-v="pulse" onclick="show('pulse')">Puls</button>
+</nav>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const dark = tg && tg.initData ? tg.colorScheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+const $ = id => document.getElementById(id);
+const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+if (user) $('hello').textContent = `Salom, ${user.first_name}!`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-  <div class="tabs glass">
-    <button class="tab active" onclick="showTab('lessons', this)">Darslar</button>
-    <button class="tab" onclick="showTab('tests', this)">Testlar</button>
-    <button class="tab" onclick="showTab('cases', this)">Masalalar</button>
-    <button class="tab" onclick="showTab('upload', this)">➕ Yuklash</button>
-  </div>
+const KEY = 'cardiosphera_data';
+const DEFAULTS = {
+  tests: [{question:'Normada QRS kompleksining davomiyligi qancha?', options:['0.06–0.10 s','0.14–0.20 s','0.25–0.30 s','0.01–0.02 s'], answer:0}],
+  cases: [{title:'1-masala (namuna)', description:'Bemor 58 yoshda, to‘sh ortida siquvchi og‘riq 30 daqiqadan beri davom etmoqda. II, III, aVF tarmoqlarda ST elevatsiyasi kuzatiladi. Tashxisingiz?', answer:'O‘tkir pastki (diafragmal) miokard infarkti (STEMI).'}]
+};
+let shared = null, view = 'lessons', quiz;
+const local = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+const goodTest = t => t && t.question && Array.isArray(t.options) && t.options.length > 1 && Number.isInteger(t.answer) && t.options[t.answer] !== undefined;
+const goodCase = c => c && c.title && c.description && c.answer;
+function items(kind, key, good) {
+  const all = [...((shared || DEFAULTS)[kind] || []), ...(local()[kind] || [])].filter(good);
+  return [...new Map(all.map(x => [x[key], x])).values()];
+}
+const tests = () => items('tests', 'question', goodTest);
+const cases = () => items('cases', 'title', goodCase);
+const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
 
-  <!-- Darslar -->
-  <div id="lessons">
-    <div class="card glass">
-      <h2>1. P tishcha</h2>
-      <p>Bo'lmachalarning depolyarizatsiyasi. Normada 0.08–0.10 s, II tarmoqda musbat.</p>
-    </div>
-    <div class="card glass">
-      <h2>2. QRS kompleksi</h2>
-      <p>Qorinchalarning depolyarizatsiyasi. Normada kengligi 0.06–0.10 s.</p>
-    </div>
-    <div class="card glass">
-      <h2>3. HR Kalkulyator</h2>
-      <select id="speed">
-        <option value="25">25 mm/s</option>
-        <option value="50">50 mm/s</option>
-      </select>
-      <input type="number" id="rr" placeholder="R-R oraliq (mm da)" min="1" step="0.5" />
-      <button class="btn" onclick="calcHR()">Hisoblash</button>
-      <p id="hrResult" style="margin-top:10px;font-weight:700;text-align:center;"></p>
-    </div>
-  </div>
+const LESSONS = [
+  ['P tishcha', 'Bo‘lmachalar depolyarizatsiyasi. Normada 0.08–0.10 s, II tarmoqda musbat.', 'M20 50C30 50 32 36 42 36S54 50 64 50'],
+  ['QRS kompleksi', 'Qorinchalar depolyarizatsiyasi. Normada kengligi 0.06–0.10 s.', 'M78 50L84 58L94 10L104 70L110 50'],
+  ['ST segment va T tishcha', 'Qorinchalar repolyarizatsiyasi. ST segment izoliniyada bo‘lishi kerak; ko‘tarilishi yoki pasayishi ishemiya belgisi bo‘lishi mumkin.', 'M110 50H128C140 50 142 28 154 28S168 50 180 50']
+];
+const FULL = 'M0 50H20C30 50 32 36 42 36S54 50 64 50H78L84 58L94 10L104 70L110 50H128C140 50 142 28 154 28S168 50 180 50H200';
 
-  <!-- Testlar -->
-  <div id="tests" class="hidden">
-    <div id="testsContainer"></div>
-  </div>
+const views = {
+  lessons: () => LESSONS.map(([name, text, d], i) => `<details class="card glass" ${i ? '' : 'open'}>
+    <summary><h2>${name}</h2></summary>
+    <svg class="wave" viewBox="0 0 200 80" aria-hidden="true"><path d="${FULL}"/><path d="${d}"/></svg><p>${text}</p></details>`).join(''),
 
-  <!-- Vaziyatli masalalar -->
-  <div id="cases" class="hidden">
-    <div id="casesContainer"></div>
-  </div>
-
-  <!-- Fayl yuklash -->
-  <div id="upload" class="hidden">
-    <div class="card glass">
-      <h2>📂 Test va masalalar faylini yuklash</h2>
-      <p class="note">Kompyuter yoki telefoningizdagi <b>.json</b> faylni tanlang — u darhol Testlar va Masalalar bo'limiga qo'shiladi.</p>
-      <input type="file" id="jsonFile" accept=".json" style="margin-top:10px;" />
-      <button class="btn" onclick="uploadFile()">Faylni yuklash</button>
-      <p id="uploadStatus" style="margin-top:8px;font-size:13px;font-weight:600;"></p>
-    </div>
-    <div class="card glass">
-      <h2>Boshqaruv</h2>
-      <button class="btn btn-secondary" onclick="downloadTemplate()">📥 Shablon faylni yuklab olish</button>
-      <button class="btn btn-secondary" onclick="clearData()" style="margin-top:8px;color:#e11d48;">🗑 Yuklangan ma'lumotlarni tozalash</button>
-    </div>
-  </div>
-
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-
-    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-      document.getElementById("greeting").innerText =
-        `Salom, ${tg.initDataUnsafe.user.first_name}!`;
+  tests() {
+    if (!quiz) return `<div class="card glass"><h2>Bilimingizni sinang</h2><p class="muted">Savollar soni: ${tests().length}. Variantlar har safar aralashadi.</p><button class="btn" onclick="start()">Testni boshlash</button></div>`;
+    const {list, i, score} = quiz;
+    if (i === list.length) {
+      const p = list.length ? Math.round(score / list.length * 100) : 0;
+      return `<div class="card glass"><div class="ring" style="--p:${p}%"><span class="big">${p}%</span></div>
+        <p style="text-align:center">To‘g‘ri javoblar: ${score} / ${list.length}</p><button class="btn" onclick="start()">Qayta ishlash</button></div>`;
     }
+    const q = list[i];
+    return `<div class="card glass"><p class="muted">Savol ${i + 1} / ${list.length}</p><div class="bar"><i style="width:${(i + 1) / list.length * 100}%"></i></div>
+      <h2>${esc(q.question)}</h2>${q.opts.map(([text, right]) => `<button class="opt glass" data-r="${right ? 1 : 0}" onclick="pick(this)">${esc(text)}</button>`).join('')}
+      <button class="btn" id="next" hidden onclick="quiz.i++;show('tests')">${i + 1 === list.length ? 'Natijani ko‘rish' : 'Keyingi savol'}</button></div>`;
+  },
 
-    const defaultData = {
-      tests: [
-        {
-          question: "Normada QRS kompleksining davomiyligi qancha?",
-          options: ["0.06–0.10 s", "0.14–0.20 s", "0.25–0.30 s", "0.01–0.02 s"],
-          answer: 0
-        }
-      ],
-      cases: [
-        {
-          title: "1-masala (Namuna)",
-          description: "Bemor 58 yoshda, to'sh ortida siquvchi og'riq 30 daqiqadan beri davom etmoqda. II, III, aVF tarmoqlarda ST elevatsiyasi kuzatiladi. Tashxisingiz?",
-          answer: "O'tkir pastki (diafragmal) miokard infarkti (STEMI)."
-        }
-      ]
-    };
+  cases: () => cases().map(c => `<div class="card glass"><h2>${esc(c.title)}</h2><p>${esc(c.description)}</p>
+    <button class="btn alt" onclick="this.nextElementSibling.hidden^=1">Javobni ko‘rsatish / yashirish</button><p class="answer" hidden>${esc(c.answer)}</p></div>`).join(''),
 
-    function getData() {
-      const saved = localStorage.getItem("cardiosphera_data");
-      return saved ? JSON.parse(saved) : defaultData;
-    }
+  pulse: () => `<div class="card glass"><h2>Yurak urish soni</h2><p class="muted">Muntazam ritm uchun</p>
+    <select id="speed" onchange="pulse()"><option value="25">Lenta tezligi 25 mm/s</option><option value="50">Lenta tezligi 50 mm/s</option></select>
+    <input id="rr" type="number" inputmode="decimal" min="1" placeholder="R-R oraliq (mm)" oninput="pulse()">
+    <p class="big" id="hr" style="margin-top:18px">—</p><p class="muted" id="state" style="text-align:center">Norma: 60–90</p></div>`,
 
-    function saveData(data) {
-      localStorage.setItem("cardiosphera_data", JSON.stringify(data));
-      renderAll();
-    }
+  admin: () => `<div class="card glass"><h2>Fayl yuklash</h2><p class="muted">JSON fayl faqat shu qurilmaga saqlanadi. Hamma talabaga ko‘rinishi uchun uni testlar.json nomi bilan GitHub’ga yuklang.</p>
+    <input type="file" accept=".json" onchange="upload(this.files[0])"><p id="status" role="status"></p>
+    <button class="btn alt" onclick="template()">Shablonni yuklab olish</button>
+    <button class="btn alt" onclick="wipe(this)">Qurilmadagi fayllarni o‘chirish</button></div>`
+};
 
-    function showTab(id, btn) {
-      ["lessons", "tests", "cases", "upload"].forEach(t =>
-        document.getElementById(t).classList.toggle("hidden", t !== id)
-      );
-      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-    }
-
-    function calcHR() {
-      const speed = Number(document.getElementById("speed").value);
-      const rr = Number(document.getElementById("rr").value);
-      const res = document.getElementById("hrResult");
-      if (!rr || rr <= 0) {
-        res.innerText = "R-R oraliqni mm da kiriting.";
-        return;
-      }
-      const hr = Math.round((speed * 60) / rr);
-      let status = "Norma";
-      if (hr < 60) status = "Bradikardiya";
-      if (hr > 90) status = "Taxikardiya";
-      res.innerText = `HR: ${hr} zarb/daq (${status})`;
-    }
-
-    function renderAll() {
-      const data = getData();
-
-      const tc = document.getElementById("testsContainer");
-      if (!data.tests || data.tests.length === 0) {
-        tc.innerHTML = `<div class="card glass"><p>Hozircha testlar yo'q.</p></div>`;
-      } else {
-        tc.innerHTML = data.tests.map((t, qi) => `
-          <div class="card glass">
-            <h2>${qi + 1}. ${t.question}</h2>
-            ${t.options.map((opt, oi) => `
-              <button class="opt-btn" onclick="checkAns(this, ${oi}, ${t.answer})">${opt}</button>
-            `).join("")}
-          </div>
-        `).join("");
-      }
-
-      const cc = document.getElementById("casesContainer");
-      if (!data.cases || data.cases.length === 0) {
-        cc.innerHTML = `<div class="card glass"><p>Hozircha vaziyatli masalalar yo'q.</p></div>`;
-      } else {
-        cc.innerHTML = data.cases.map((c, ci) => `
-          <div class="card glass">
-            <h2>${c.title}</h2>
-            <p>${c.description}</p>
-            <button class="btn btn-secondary" onclick="toggleAns('ans-${ci}')">Javobni ko'rish</button>
-            <div id="ans-${ci}" class="answer-box hidden">${c.answer}</div>
-          </div>
-        `).join("");
-      }
-    }
-
-    function checkAns(btn, selected, correct) {
-      const parent = btn.parentElement;
-      parent.querySelectorAll(".opt-btn").forEach((b, i) => {
-        b.disabled = true;
-        if (i === correct) b.classList.add("correct");
-      });
-      if (selected !== correct) btn.classList.add("wrong");
-    }
-
-    function toggleAns(id) {
-      document.getElementById(id).classList.toggle("hidden");
-    }
-
-    function uploadFile() {
-      const fileInput = document.getElementById("jsonFile");
-      const status = document.getElementById("uploadStatus");
-      if (!fileInput.files.length) {
-        status.innerText = "Iltimos, avval .json faylni tanlang!";
-        status.style.color = "#dc2626";
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          const current = getData();
-          if (Array.isArray(parsed.tests)) {
-            current.tests = [...(current.tests || []), ...parsed.tests];
-          }
-          if (Array.isArray(parsed.cases)) {
-            current.cases = [...(current.cases || []), ...parsed.cases];
-          }
-          saveData(current);
-          status.innerText = `Muvaffaqiyatli yuklandi!`;
-          status.style.color = "#16a34a";
-          fileInput.value = "";
-        } catch (err) {
-          status.innerText = "Xatolik: JSON fayl formati noto'g'ri!";
-          status.style.color = "#dc2626";
-        }
-      };
-      reader.readAsText(fileInput.files[0]);
-    }
-
-    function downloadTemplate() {
-      const blob = new Blob([JSON.stringify(defaultData, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "cardiosphera_shablon.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function clearData() {
-      if (confirm("Yuklangan barcha test va masalalarni o'chirib, namunaga qaytaramizmi?")) {
-        localStorage.removeItem("cardiosphera_data");
-        renderAll();
-      }
-    }
-
-    renderAll();
-  </script>
+function show(name) {
+  view = name;
+  $('view').innerHTML = views[name]() || '<div class="card glass">Hozircha material yo‘q.</div>';
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === name));
+}
+function start() {
+  quiz = {i:0, score:0, list: mix(tests()).map(t => ({question:t.question, opts: mix(t.options.map((o, n) => [o, n === t.answer]))}))};
+  show('tests');
+}
+function pick(btn) {
+  const right = btn.dataset.r === '1';
+  btn.parentElement.querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.r === '1') b.classList.add('ok'); });
+  if (right) quiz.score++; else btn.classList.add('bad');
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(right ? 'success' : 'error');
+  $('next').hidden = false;
+}
+function pulse() {
+  const rr = +$('rr').value;
+  const hr = rr > 0 ? Math.round($('speed').value * 60 / rr) : 0;
+  $('hr').textContent = hr ? `${hr} zarb/daq` : '—';
+  $('state').textContent = !hr ? 'Norma: 60–90' : hr < 60 ? 'Bradikardiya' : hr > 90 ? 'Taxikardiya' : 'Norma';
+}
+async function upload(file) {
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text()), old = local();
+    const t = (data.tests || []).filter(goodTest), c = (data.cases || []).filter(goodCase);
+    if (!t.length && !c.length) throw new Error('empty');
+    localStorage.setItem(KEY, JSON.stringify({tests:[...(old.tests || []), ...t], cases:[...(old.cases || []), ...c]}));
+    quiz = null;
+    $('status').textContent = `Yuklandi: ${t.length} ta test, ${c.length} ta masala.`;
+  } catch (e) {
+    $('status').textContent = 'Fayl yuklanmadi. Uni shablon ko‘rinishida tayyorlang.';
+  }
+}
+function template() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(DEFAULTS, null, 2)], {type:'application/json'}));
+  a.download = 'testlar.json';
+  a.click();
+}
+function wipe(btn) {
+  if (!btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = 'Tasdiqlash uchun yana bosing'; return; }
+  localStorage.removeItem(KEY);
+  quiz = null;
+  show('admin');
+}
+show('lessons');
+fetch('testlar.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(d => {
+  if (d) { shared = d; if (view === 'cases' || (view === 'tests' && !quiz)) show(view); }
+}).catch(() => {});
+</script>
 </body>
 </html>
