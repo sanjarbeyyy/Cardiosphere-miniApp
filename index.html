@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cardiosphera — EKG Kursi</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #111827);
+      --hint: var(--tg-theme-hint-color, #6b7280);
+      --card: var(--tg-theme-secondary-bg-color, #f3f4f6);
+      --accent: var(--tg-theme-button-color, #e11d48);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .header {
+      text-align: center;
+      padding: 14px 12px;
+      border-radius: 16px;
+      background: var(--card);
+      margin-bottom: 16px;
+    }
+    .header h1 { font-size: 20px; margin-bottom: 4px; }
+    .header p { font-size: 13px; color: var(--hint); }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 { font-size: 16px; margin-bottom: 6px; }
+    .card p { font-size: 14px; color: var(--text); }
+    .hidden { display: none; }
+    label { display: block; font-size: 13px; margin: 8px 0 4px; color: var(--hint); }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 15px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🫀 Cardiosphera</h1>
+    <p id="greeting">EKG o'rganish va tezkor kalkulyator</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('lessons', this)">Darslar</button>
+    <button class="tab" onclick="showTab('calc', this)">HR Kalkulyator</button>
+  </div>
+
+  <!-- Darslar bo'limi -->
+  <div id="lessons">
+    <div class="card">
+      <h2>1. P tishcha</h2>
+      <p>Bo'lmachalarning depolyarizatsiyasini bildiradi. Normada davomiyligi 0.08–0.10 s, II tarmoqda musbat.</p>
+    </div>
+    <div class="card">
+      <h2>2. QRS kompleksi</h2>
+      <p>Qorinchalarning depolyarizatsiyasi. Normada kengligi 0.06–0.10 s (0.12 s dan oshmasligi kerak).</p>
+    </div>
+    <div class="card">
+      <h2>3. T tishcha va ST segment</h2>
+      <p>Qorinchalarning repolyarizatsiyasi. ST segmenti izoliniyada bo'lishi kerak (elevatsiya yoki depressiya ishemiya belgisi bo'lishi mumkin).</p>
+    </div>
+  </div>
+
+  <!-- Yurak urish soni kalkulyatori -->
+  <div id="calc" class="hidden">
+    <div class="card">
+      <h2>Yurak urish soni (HR) hisoblash</h2>
+      <label for="speed">EKG lenta tezligi</label>
+      <select id="speed">
+        <option value="25">25 mm/s</option>
+        <option value="50">50 mm/s</option>
+      </select>
+      <label for="rr">R-R oraliq (mm da)</label>
+      <input type="number" id="rr" placeholder="Masalan: 20" min="1" step="0.5" />
+      <button class="btn" onclick="calcHR()">Hisoblash</button>
+      <div class="result" id="hrResult"></div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      document.getElementById("greeting").innerText =
+        `Salom, ${tg.initDataUnsafe.user.first_name}! EKG kursiga xush kelibsiz.`;
+    }
+
+    function showTab(id, btn) {
+      document.getElementById("lessons").classList.toggle("hidden", id !== "lessons");
+      document.getElementById("calc").classList.toggle("hidden", id !== "calc");
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function calcHR() {
+      const speed = Number(document.getElementById("speed").value);
+      const rr = Number(document.getElementById("rr").value);
+      const res = document.getElementById("hrResult");
+      if (!rr || rr <= 0) {
+        res.innerText = "Iltimos, R-R oraliqni mm da kiriting.";
+        return;
+      }
+      const hr = Math.round((speed * 60) / rr);
+      let status = "Norma (60–90)";
+      if (hr < 60) status = "Bradikardiya (< 60)";
+      if (hr > 90) status = "Taxikardiya (> 90)";
+      res.innerText = `HR: ${hr} zarb/daq — ${status}`;
+    }
+  </script>
+</body>
+</html>
