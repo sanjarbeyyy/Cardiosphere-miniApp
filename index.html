@@ -19,32 +19,32 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      padding: 14px;
       line-height: 1.5;
     }
     .header {
       text-align: center;
-      padding: 14px 12px;
+      padding: 12px;
       border-radius: 16px;
       background: var(--card);
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
-    .header h1 { font-size: 20px; margin-bottom: 4px; }
+    .header h1 { font-size: 20px; margin-bottom: 2px; }
     .header p { font-size: 13px; color: var(--hint); }
     .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
     }
     .tab {
-      flex: 1;
-      padding: 10px;
+      padding: 9px 4px;
       border: none;
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--card);
       color: var(--text);
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
     }
     .tab.active {
@@ -57,79 +57,119 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    .card h2 { font-size: 16px; margin-bottom: 6px; }
-    .card p { font-size: 14px; color: var(--text); }
+    .card h2 { font-size: 15px; margin-bottom: 6px; }
+    .card p { font-size: 14px; }
     .hidden { display: none; }
-    label { display: block; font-size: 13px; margin: 8px 0 4px; color: var(--hint); }
+    .btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--hint);
+      color: var(--text);
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .opt-btn.correct { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .opt-btn.wrong { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .note { font-size: 12px; color: var(--hint); margin-top: 6px; }
+    .answer-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 13px;
+      border-left: 3px solid var(--accent);
+    }
     input, select {
       width: 100%;
       padding: 10px;
       border-radius: 10px;
       border: 1px solid #d1d5db;
-      font-size: 15px;
+      font-size: 14px;
       background: var(--bg);
       color: var(--text);
-    }
-    .btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      background: var(--accent);
-      color: var(--accent-text);
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .result {
-      margin-top: 12px;
-      font-size: 15px;
-      font-weight: 600;
-      text-align: center;
+      margin-top: 4px;
     }
   </style>
 </head>
 <body>
   <div class="header">
     <h1>🫀 Cardiosphera</h1>
-    <p id="greeting">EKG o'rganish va tezkor kalkulyator</p>
+    <p id="greeting">EKG kursi, testlar va vaziyatli masalalar</p>
   </div>
 
   <div class="tabs">
     <button class="tab active" onclick="showTab('lessons', this)">Darslar</button>
-    <button class="tab" onclick="showTab('calc', this)">HR Kalkulyator</button>
+    <button class="tab" onclick="showTab('tests', this)">Testlar</button>
+    <button class="tab" onclick="showTab('cases', this)">Masalalar</button>
+    <button class="tab" onclick="showTab('upload', this)">➕ Yuklash</button>
   </div>
 
-  <!-- Darslar bo'limi -->
+  <!-- Darslar -->
   <div id="lessons">
     <div class="card">
       <h2>1. P tishcha</h2>
-      <p>Bo'lmachalarning depolyarizatsiyasini bildiradi. Normada davomiyligi 0.08–0.10 s, II tarmoqda musbat.</p>
+      <p>Bo'lmachalarning depolyarizatsiyasi. Normada 0.08–0.10 s, II tarmoqda musbat.</p>
     </div>
     <div class="card">
       <h2>2. QRS kompleksi</h2>
-      <p>Qorinchalarning depolyarizatsiyasi. Normada kengligi 0.06–0.10 s (0.12 s dan oshmasligi kerak).</p>
+      <p>Qorinchalarning depolyarizatsiyasi. Normada kengligi 0.06–0.10 s.</p>
     </div>
     <div class="card">
-      <h2>3. T tishcha va ST segment</h2>
-      <p>Qorinchalarning repolyarizatsiyasi. ST segmenti izoliniyada bo'lishi kerak (elevatsiya yoki depressiya ishemiya belgisi bo'lishi mumkin).</p>
-    </div>
-  </div>
-
-  <!-- Yurak urish soni kalkulyatori -->
-  <div id="calc" class="hidden">
-    <div class="card">
-      <h2>Yurak urish soni (HR) hisoblash</h2>
-      <label for="speed">EKG lenta tezligi</label>
+      <h2>3. HR Kalkulyator</h2>
       <select id="speed">
         <option value="25">25 mm/s</option>
         <option value="50">50 mm/s</option>
       </select>
-      <label for="rr">R-R oraliq (mm da)</label>
-      <input type="number" id="rr" placeholder="Masalan: 20" min="1" step="0.5" />
+      <input type="number" id="rr" placeholder="R-R oraliq (mm da)" min="1" step="0.5" />
       <button class="btn" onclick="calcHR()">Hisoblash</button>
-      <div class="result" id="hrResult"></div>
+      <p id="hrResult" style="margin-top:8px;font-weight:600;text-align:center;"></p>
+    </div>
+  </div>
+
+  <!-- Testlar -->
+  <div id="tests" class="hidden">
+    <div id="testsContainer"></div>
+  </div>
+
+  <!-- Vaziyatli masalalar -->
+  <div id="cases" class="hidden">
+    <div id="casesContainer"></div>
+  </div>
+
+  <!-- Fayl yuklash -->
+  <div id="upload" class="hidden">
+    <div class="card">
+      <h2>📂 Test va masalalar faylini yuklash</h2>
+      <p class="note">Kompyuter yoki telefoningizdagi <b>.json</b> faylni tanlang — u darhol Testlar va Masalalar bo'limiga qo'shiladi.</p>
+      <input type="file" id="jsonFile" accept=".json" style="margin-top:10px;" />
+      <button class="btn" onclick="uploadFile()">Faylni yuklash</button>
+      <p id="uploadStatus" style="margin-top:8px;font-size:13px;font-weight:600;"></p>
+    </div>
+    <div class="card">
+      <h2>Boshqaruv</h2>
+      <button class="btn btn-secondary" onclick="downloadTemplate()">📥 Shablon faylni yuklab olish</button>
+      <button class="btn btn-secondary" onclick="clearData()" style="margin-top:8px;color:#dc2626;border-color:#dc2626;">🗑 Yuklangan ma'lumotlarni tozalash</button>
     </div>
   </div>
 
@@ -140,13 +180,41 @@
 
     if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
       document.getElementById("greeting").innerText =
-        `Salom, ${tg.initDataUnsafe.user.first_name}! EKG kursiga xush kelibsiz.`;
+        `Salom, ${tg.initDataUnsafe.user.first_name}!`;
+    }
+
+    const defaultData = {
+      tests: [
+        {
+          question: "Normada QRS kompleksining davomiyligi qancha?",
+          options: ["0.06–0.10 s", "0.14–0.20 s", "0.25–0.30 s", "0.01–0.02 s"],
+          answer: 0
+        }
+      ],
+      cases: [
+        {
+          title: "1-masala (Namuna)",
+          description: "Bemor 58 yoshda, to'sh ortida siquvchi og'riq 30 daqiqadan beri davom etmoqda. II, III, aVF tarmoqlarda ST elevatsiyasi kuzatiladi. Tashxisingiz?",
+          answer: "O'tkir pastki (diafragmal) miokard infarkti (STEMI)."
+        }
+      ]
+    };
+
+    function getData() {
+      const saved = localStorage.getItem("cardiosphera_data");
+      return saved ? JSON.parse(saved) : defaultData;
+    }
+
+    function saveData(data) {
+      localStorage.setItem("cardiosphera_data", JSON.stringify(data));
+      renderAll();
     }
 
     function showTab(id, btn) {
-      document.getElementById("lessons").classList.toggle("hidden", id !== "lessons");
-      document.getElementById("calc").classList.toggle("hidden", id !== "calc");
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      ["lessons", "tests", "cases", "upload"].forEach(t =>
+        document.getElementById(t).classList.toggle("hidden", t !== id)
+      );
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
     }
 
@@ -155,15 +223,112 @@
       const rr = Number(document.getElementById("rr").value);
       const res = document.getElementById("hrResult");
       if (!rr || rr <= 0) {
-        res.innerText = "Iltimos, R-R oraliqni mm da kiriting.";
+        res.innerText = "R-R oraliqni mm da kiriting.";
         return;
       }
       const hr = Math.round((speed * 60) / rr);
-      let status = "Norma (60–90)";
-      if (hr < 60) status = "Bradikardiya (< 60)";
-      if (hr > 90) status = "Taxikardiya (> 90)";
-      res.innerText = `HR: ${hr} zarb/daq — ${status}`;
+      let status = "Norma";
+      if (hr < 60) status = "Bradikardiya";
+      if (hr > 90) status = "Taxikardiya";
+      res.innerText = `HR: ${hr} zarb/daq (${status})`;
     }
+
+    function renderAll() {
+      const data = getData();
+
+      // Testlarni chiqarish
+      const tc = document.getElementById("testsContainer");
+      if (!data.tests || data.tests.length === 0) {
+        tc.innerHTML = `<div class="card"><p>Hozircha testlar yo'q.</p></div>`;
+      } else {
+        tc.innerHTML = data.tests.map((t, qi) => `
+          <div class="card">
+            <h2>${qi + 1}. ${t.question}</h2>
+            ${t.options.map((opt, oi) => `
+              <button class="opt-btn" onclick="checkAns(this, ${oi}, ${t.answer})">${opt}</button>
+            `).join("")}
+          </div>
+        `).join("");
+      }
+
+      // Masalalarni chiqarish
+      const cc = document.getElementById("casesContainer");
+      if (!data.cases || data.cases.length === 0) {
+        cc.innerHTML = `<div class="card"><p>Hozircha vaziyatli masalalar yo'q.</p></div>`;
+      } else {
+        cc.innerHTML = data.cases.map((c, ci) => `
+          <div class="card">
+            <h2>${c.title}</h2>
+            <p>${c.description}</p>
+            <button class="btn btn-secondary" onclick="toggleAns('ans-${ci}')">Javobni ko'rish</button>
+            <div id="ans-${ci}" class="answer-box hidden">${c.answer}</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function checkAns(btn, selected, correct) {
+      const parent = btn.parentElement;
+      parent.querySelectorAll(".opt-btn").forEach((b, i) => {
+        b.disabled = true;
+        if (i === correct) b.classList.add("correct");
+      });
+      if (selected !== correct) btn.classList.add("wrong");
+    }
+
+    function toggleAns(id) {
+      document.getElementById(id).classList.toggle("hidden");
+    }
+
+    function uploadFile() {
+      const fileInput = document.getElementById("jsonFile");
+      const status = document.getElementById("uploadStatus");
+      if (!fileInput.files.length) {
+        status.innerText = "Iltimos, avval .json faylni tanlang!";
+        status.style.color = "#dc2626";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const current = getData();
+          if (Array.isArray(parsed.tests)) {
+            current.tests = [...(current.tests || []), ...parsed.tests];
+          }
+          if (Array.isArray(parsed.cases)) {
+            current.cases = [...(current.cases || []), ...parsed.cases];
+          }
+          saveData(current);
+          status.innerText = `Muvaffaqiyatli yuklandi!`;
+          status.style.color = "#16a34a";
+          fileInput.value = "";
+        } catch (err) {
+          status.innerText = "Xatolik: JSON fayl formati noto'g'ri!";
+          status.style.color = "#dc2626";
+        }
+      };
+      reader.readAsText(fileInput.files[0]);
+    }
+
+    function downloadTemplate() {
+      const blob = new Blob([JSON.stringify(defaultData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cardiosphera_shablon.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearData() {
+      if (confirm("Yuklangan barcha test va masalalarni o'chirib, namunaga qaytaramizmi?")) {
+        localStorage.removeItem("cardiosphera_data");
+        renderAll();
+      }
+    }
+
+    renderAll();
   </script>
 </body>
 </html>
