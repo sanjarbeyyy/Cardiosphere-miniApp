@@ -45,21 +45,23 @@ def run_health_server():
 # --- Bot buyruqlari ---
 @dp.message(Command("start"))
 async def cmd_start(message: types.Message):
+    user_name = message.from_user.first_name
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text="🫀 Cardiosphera'ni ochish",
+                    text="🫀 EKG Kursini ochish",
                     web_app=WebAppInfo(url=WEBAPP_URL),
                 )
             ]
         ]
     )
     await message.answer(
-        "Assalomu alaykum! **Cardiosphera** EKG kursining Mini App ilovasiga xush kelibsiz.\n\n"
-        "Darslar va testlarni boshlash uchun quyidagi tugmani bosing:",
+        f"Assalomu alaykum, {user_name}! 🫀\n\n"
+        "<b>Cardiosphera</b> — EKG o'rganish platformasiga xush kelibsiz. "
+        "Boshlash uchun quyidagi tugmani bosing:",
         reply_markup=keyboard,
-        parse_mode="Markdown",
+        parse_mode="HTML",
     )
 
 
